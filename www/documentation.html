@@ -215,7 +215,7 @@
   <li>The controller needs internet access to <code>github.com</code> and <code>api.github.com</code>.</li>
   <li>The driver file must keep the name <code>autoslidingdoor.c4z</code>.</li>
   <li><em>Last Update Check</em> shows when the driver last checked and what happened. <em>Install Latest Release (Force)</em> reinstalls the current version to repair a bad install. The driver never installs an older version.</li>
-  <li>Known issue: once, after an update, the driver behaved as if Auto Update were Off although the property still showed a channel. If <em>Last Update Check</em> stops changing, set Auto Update to Off and back again.</li>
+  <li>Known issue: twice, <em>Auto Update</em> came back as Off after the driver updated itself, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update <em>after</em> the first version that has it, and it is not yet confirmed on a controller. After an update, check that <em>Auto Update</em> still shows your channel; if it reads Off, set it again.</li>
 </ul>
 
 <h2>History</h2>

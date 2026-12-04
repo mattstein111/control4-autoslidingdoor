@@ -243,7 +243,7 @@ What to know before turning it on:
 - `Last Update Check` shows when the driver last checked and what happened.
 - **Install Latest Release (Force)** (Actions tab) reinstalls the current version to repair a bad install.
 
-**Known issue ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)):** once, after an update, the driver behaved as if Auto Update were Off although the property still showed a channel. If `Last Update Check` stops changing, set `Auto Update` to Off and back again.
+**Known issue ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)):** twice, `Auto Update` came back as Off after the driver updated itself, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update *after* the first version that has it, and it is not yet confirmed on a controller. After an update, check that `Auto Update` still shows your channel; if it reads Off, set it again.
 
 To update by hand, repeat Install steps 1 and 2 with the new file.
 

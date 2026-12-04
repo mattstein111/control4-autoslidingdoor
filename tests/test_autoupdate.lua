@@ -447,6 +447,59 @@ return function(T)
     T.eq(downloads(h), 1, "Check for Updates Now is the explicit retry")
   end)
 
+  -- Issue #6: twice on hardware the Auto Update property came back as Off
+  -- after a self-update. The channel in force at install time is persisted and
+  -- put back once, on the first boot after the install.
+  local function installThenReload(T, afterInstall)
+    local h = updater({ T = T, installed = "2.2.0-beta.1", channel = "Beta" })
+    h.respond(API_URL, releasesJson({ { tag = "v2.2.0-beta.2", prerelease = true } }))
+    h.respond("/releases/download/", C4Z_BYTES, 302)
+    T.eq(#h.tcp, 1, "install SOAP sent")
+    if afterInstall then afterInstall(h) end
+    h.reload()
+    return h
+  end
+
+  local function hasDailyTimer(h)
+    for _, t in pairs(h.timers) do if t.interval == 86400 then return true end end
+    return false
+  end
+
+  T.test("#6: Auto Update reset to Off by a self-update is restored on the next boot", function()
+    local h = installThenReload(T, function(h) h.env.Properties["Auto Update"] = "Off" end)
+    T.eq(h.env.Properties["Auto Update"], "Beta", "property put back")
+    T.ok(hasDailyTimer(h), "24h check timer running again")
+    T.ok(printed(h, "Auto Update restored to Beta"), "restore is logged")
+  end)
+
+  T.test("#6: the restore happens once; a later Off set by the user sticks", function()
+    local h = installThenReload(T, function(h) h.env.Properties["Auto Update"] = "Off" end)
+    h.env.Properties["Auto Update"] = "Off"
+    h.env.OnPropertyChanged("Auto Update")
+    T.ok(not hasDailyTimer(h), "timer stopped when the user sets Off")
+    h.reload()
+    T.eq(h.env.Properties["Auto Update"], "Off", "a plain restart must not resurrect the channel")
+    T.ok(not hasDailyTimer(h))
+  end)
+
+  T.test("#6: a property that survived the self-update is left alone", function()
+    local h = installThenReload(T)
+    T.eq(h.env.Properties["Auto Update"], "Beta")
+    T.ok(hasDailyTimer(h))
+    T.ok(not printed(h, "Auto Update restored"), "nothing to restore, nothing logged")
+  end)
+
+  T.test("#6: a forced install while Off does not turn Auto Update on", function()
+    local h = updater({ T = T, installed = "2.2.0-beta.1" })
+    h.env.ExecuteCommand("LUA_ACTION", { ACTION = "INSTALL_UPDATE" })
+    h.respond(API_URL, releasesJson({ { tag = "v2.2.0" } }))
+    h.respond("/releases/download/", C4Z_BYTES, 302)
+    T.eq(#h.tcp, 1, "install SOAP sent")
+    h.reload()
+    T.eq(h.env.Properties["Auto Update"], "Off")
+    T.ok(not hasDailyTimer(h))
+  end)
+
   T.test("#5: Force while Off uses the Release channel", function()
     local h = updater({ T = T, installed = "2.2.0" })
     h.env.ExecuteCommand("LUA_ACTION", { ACTION = "INSTALL_UPDATE" })

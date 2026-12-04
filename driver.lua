@@ -24,6 +24,7 @@ local DRIVER_FILENAME        = "autoslidingdoor.c4z"
 local UPDATE_CHECK_SECONDS   = 24 * 60 * 60
 local INSTALL_GUARD_SECONDS  = 5 * 60
 local PERSIST_LAST_INSTALL   = "last_install_attempt"
+local PERSIST_CHANNEL_AT_INSTALL = "channel_at_install"
 -- Shared-secret FileSetDir unlock for unsigned community drivers
 -- (c4-conventions §3a, credit finitelabs/control4-esphome).
 local FILESETDIR_HANDSHAKE   = "c29tZXNwZWNpYWxrZXk=++11"
@@ -842,6 +843,38 @@ local function looksLikeCompleteZip(data, expectedSize)
   return true
 end
 
+local function configuredChannel()
+  -- STATE.restored_channel: see restoreChannelAfterInstall (issue #6).
+  local c = STATE.restored_channel or Properties[PROP_AUTO_UPDATE]
+  if c == "Beta" or c == "Release" then return c end
+  return "Off"
+end
+
+-- Issue #6: twice on hardware, Auto Update read Off after a self-update that
+-- had been installed on the Beta channel, which silently stopped all further
+-- updates. The install path persists the channel in force; the first boot
+-- afterwards puts it back if the property no longer agrees. One-shot: the
+-- record is cleared on that boot, so an Off the user sets later is respected.
+local function rememberChannelForInstall()
+  local channel = configuredChannel()
+  pcall(function() C4:PersistSetValue(PERSIST_CHANNEL_AT_INSTALL, channel) end)
+end
+
+local function restoreChannelAfterInstall()
+  local ok, saved = pcall(function() return C4:PersistGetValue(PERSIST_CHANNEL_AT_INSTALL) end)
+  if not ok or saved == nil or saved == "" then return end
+  pcall(function() C4:PersistSetValue(PERSIST_CHANNEL_AT_INSTALL, "") end)
+  if saved ~= "Beta" and saved ~= "Release" then return end
+  local current = Properties[PROP_AUTO_UPDATE]
+  if current == saved then return end
+  print("[autoslidingdoor] Auto Update read '" .. tostring(current)
+        .. "' after a self-update; Auto Update restored to " .. saved .. " (issue #6)")
+  -- Held in STATE as well, in case Properties[] does not reflect
+  -- UpdateProperty straight away. Cleared when the user changes the property.
+  STATE.restored_channel = saved
+  pcall(function() C4:UpdateProperty(PROP_AUTO_UPDATE, saved) end)
+end
+
 local function downloadAndInstall(rel)
   if STATE.installing then
     print("[autoslidingdoor] Install already in progress; ignoring " .. rel.tag)
@@ -890,6 +923,7 @@ local function downloadAndInstall(rel)
     end
     setLastCheck("installing " .. rel.tag)
     recordInstallAttempt()
+    rememberChannelForInstall()
     -- STATE.installing stays true: the reload replaces this Lua VM. If the
     -- SOAP fails, sendInstallSoap's error handler clears it.
     sendInstallSoap()          -- last: reloads this Lua VM
@@ -968,12 +1002,6 @@ local function checkForUpdates(channel, mode)
         setLastCheck("up to date (" .. DRIVER_RELEASE .. ", latest " .. rel.tag .. ")")
       end
     end)
-end
-
-local function configuredChannel()
-  local c = Properties[PROP_AUTO_UPDATE]
-  if c == "Beta" or c == "Release" then return c end
-  return "Off"
 end
 
 -- (Re)start the 24h repeating check timer. No timer while Off.
@@ -1211,6 +1239,7 @@ function OnPropertyChanged(strProperty)
       or strProperty == "Auto LED Color" then
     updateKeypadLeds()
   elseif strProperty == PROP_AUTO_UPDATE then
+    STATE.restored_channel = nil   -- the user's choice wins
     startUpdateTimer()
     autoCheck()
   end
@@ -1255,6 +1284,7 @@ function OnDriverLateInit()
   -- was attempted in the last 5 minutes. That case is usually this very
   -- boot (the updater's SOAP reload); a failed install that left the old
   -- version running would otherwise reinstall on every restart.
+  restoreChannelAfterInstall()   -- issue #6, before the channel is read
   startUpdateTimer()
   if configuredChannel() ~= "Off" then
     if recentInstallAttempt() then
