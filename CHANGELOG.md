@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `Driver Version` moved to the bottom of the Properties tab, directly above `Auto Update`, so the version and the update settings are read together ([#11](https://github.com/mattstein111/control4-autoslidingdoor/issues/11)). Display order only; no setting changes.
+
 ## v2.2.1-beta.1 — 2026-12-04
 
 Prerelease, for the **Beta** update channel. Changes since `v2.2.0`; none of them has been checked on a controller yet.

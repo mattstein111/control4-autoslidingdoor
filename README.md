@@ -208,7 +208,7 @@ With the History agent in the project, the device's history in the Control4 app 
 
 | Property | Default | What it does |
 |---|---|---|
-| `Mode`, `Door State`, `Contact Status`, `Driver Version` | | Read-only status. |
+| `Mode`, `Door State`, `Contact Status` | | Read-only status. |
 | `Default Open Duration (s)` | 5 | How long Open Door and a tile tap keep the door open. 1–600. |
 | `Tile Tap Action` | Open Door | What a tap on the tile does. **Open Door** opens once and leaves the mode alone. **Cycle Mode** steps Off → Auto → Hold → Off. Keypad buttons are not affected. |
 | `Hold Duration (s)` | 0 | Return from Hold to Off after this long. 0 = never. Up to 3600. |
@@ -218,6 +218,7 @@ With the History agent in the project, the device's history in the Control4 app 
 | `Long Press Threshold (ms)` | 1000 | One-button setup: how long is "press and hold". 200–3000. |
 | `Double Click Window (ms)` | 400 | One-button setup: how long to wait for a second press. 100–1000. |
 | `Off LED Color`, `Hold LED Color`, `Auto LED Color` | Blue, amber, green | LED colour of connected keypad buttons in each mode. |
+| `Driver Version` | | Installed version, read-only. Sits with the update properties at the bottom of the tab. |
 | `Auto Update` | Off | See [Auto Update](#auto-update). |
 | `Latest Available Version`, `Update Download URL`, `Last Update Check` | | Read-only update status. |
 | `Debug Mode` | Off | Prints what the driver is doing to the Lua Output window. |

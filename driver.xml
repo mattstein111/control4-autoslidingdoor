@@ -45,12 +45,6 @@
     </conditionals>
     <properties>
       <property>
-        <name>Driver Version</name>
-        <default/>
-        <type>STRING</type>
-        <readonly>true</readonly>
-      </property>
-      <property>
         <name>Debug Mode</name>
         <type>LIST</type>
         <items>
@@ -200,6 +194,12 @@
         <default>0,200,0</default>
         <readonly>false</readonly>
         <tooltip>Color of bound keypad button LEDs when current mode is Auto.</tooltip>
+      </property>
+      <property>
+        <name>Driver Version</name>
+        <default/>
+        <type>STRING</type>
+        <readonly>true</readonly>
       </property>
       <property>
         <name>Auto Update</name>
