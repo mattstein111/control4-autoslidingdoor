@@ -1,15 +1,39 @@
 # Changelog
 
-## Unreleased
+## v2.3.0 — 2026-12-04
+
+**First stable release since v2.0.1.** Ready for general use, with limited testing: it runs on one installation (EA-5, OS 3.4.x, one sliding door) and is backed by a 101-case offline test suite. Other controllers, OS versions and door hardware are untested. Please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) if something misbehaves.
+
+If you are coming from **v2.0.1**, install this one by hand in Composer Pro (v2.0.1 has no updater). It brings:
+
+- **Auto Update** ([#5](https://github.com/mattstein111/control4-autoslidingdoor/issues/5)): the driver can install new releases of itself from GitHub Releases. **Off by default**; set `Auto Update` to Release or Beta to turn it on. An update restarts the driver, so the door returns to Off.
+- **`Tile Tap Action`** ([#10](https://github.com/mattstein111/control4-autoslidingdoor/issues/10)): choose whether a tap on the Navigator tile opens the door once (default, as before) or steps the mode Off → Auto → Hold → Off.
+- **Keypad button connections fixed** ([#8](https://github.com/mattstein111/control4-autoslidingdoor/issues/8)): buttons bound to the `Off`, `Hold` and `Auto` connections now set that mode. Before, all four connections opened the door. Covered by the offline tests; **not yet confirmed on a physical keypad**.
+- **`MODE` and `DOOR_STATE` are real Director variables** ([#3](https://github.com/mattstein111/control4-autoslidingdoor/issues/3)).
+- **Device history shows in the Control4 app** ([#4](https://github.com/mattstein111/control4-autoslidingdoor/issues/4)).
+- **Documentation rewritten for dealers** ([#9](https://github.com/mattstein111/control4-autoslidingdoor/issues/9)): the README and the Documentation tab are an install guide with a commissioning test, checked against Composer Pro.
+
+Changes you may notice when updating from v2.0.1:
+
+- History is recorded under **`Locks & Sensors` / `Sliding Door`** (was `Motorization` / `Sliding Door`), and the entries are renamed: `Mode Changed to Off/Hold/Auto`, `Door Opened`, `Door Closed`, `Door Still Open` (now severity Warning). Anything that filters history by the old names needs updating. Programming events are unchanged.
+- New properties: `Tile Tap Action`, `Auto Update`, `Latest Available Version`, `Update Download URL`, `Last Update Check`. New actions: **Check for Updates Now**, **Install Latest Release (Force)**.
+- After an automatic update that adds a property, quit and reopen Composer Pro to see it.
+
+Known issue:
+
+- [#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6): seen once. After a self-update the driver read `Auto Update` as Off, so automatic checks stopped. This release adds a safeguard (below), which first takes effect on the update *after* this one. After an update, check `Auto Update` still shows your channel.
+
+Since `v2.2.1-beta.1`:
 
 - Docs checked against Composer Pro ([#9](https://github.com/mattstein111/control4-autoslidingdoor/issues/9)): programming commands are now given by the names Composer lists them under (`OPEN_DEFAULT`, `SET_MODE_AUTO`, …), conditions as `Mode =` and `Door State =`, and the install steps no longer explain how to add a driver.
 - Troubleshooting: a property added by an automatic update does not show until Composer Pro is quit and reopened (seen with `Tile Tap Action` after the update to v2.2.1-beta.1).
 - **Auto Update no longer switches itself off after a self-update** ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)). Seen once on a controller: the driver read the property as Off after it updated itself, so automatic updates stopped. (A second apparent case turned out to be Composer Pro showing a stale value.) The driver now saves the channel just before it installs and restores it on the first start afterwards. The old version does the saving, so the protection starts with the update *after* the first version that carries this. Covered by four offline tests; not yet confirmed on a controller.
 - `Driver Version` moved to the bottom of the Properties tab, directly above `Auto Update`, so the version and the update settings are read together ([#11](https://github.com/mattstein111/control4-autoslidingdoor/issues/11)). Display order only; no setting changes.
+- Driver `<version>` 11 → 12.
 
 ## v2.2.1-beta.1 — 2026-12-04
 
-Prerelease, for the **Beta** update channel. Changes since `v2.2.0`; none of them has been checked on a controller yet.
+Prerelease, for the **Beta** update channel. Changes since `v2.2.0`.
 
 - **Fixed: keypad button connections** ([#8](https://github.com/mattstein111/control4-autoslidingdoor/issues/8)). Buttons bound to the driver's `Off`, `Hold` and `Auto` connections now set that mode. Before, all four button connections opened the door.
 - **New property `Tile Tap Action`** ([#10](https://github.com/mattstein111/control4-autoslidingdoor/issues/10)): choose what a tap on the Navigator tile does. `Open Door` (default, as before) opens once; `Cycle Mode` steps the mode Off → Auto → Hold → Off.
@@ -19,7 +43,7 @@ Prerelease, for the **Beta** update channel. Changes since `v2.2.0`; none of the
 
 ## v2.2.0 — 2026-12-03 (withdrawn)
 
-> This release was published for a few hours and then withdrawn; its GitHub release and tag are deleted. A controller that installed it reports `2.2.0` and will update to any later version. The next stable release will be `v2.2.1`.
+> This release was published for a few hours and then withdrawn; its GitHub release and tag are deleted. A controller that installed it reports `2.2.0` and will update to any later version. The next stable release is `v2.3.0`.
 
 **First stable release since v2.0.1.** Ready for general use, with limited testing: every feature below was checked on one installation (EA-5, OS 3.4.x, one sliding door), backed by an 83-case offline test suite. Other controllers, OS versions and door hardware are untested. Please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) if something misbehaves.
 
