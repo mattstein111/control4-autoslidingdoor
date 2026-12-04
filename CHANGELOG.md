@@ -2,8 +2,9 @@
 
 ## Unreleased
 
+- Docs checked against Composer Pro ([#9](https://github.com/mattstein111/control4-autoslidingdoor/issues/9)): programming commands are now given by the names Composer lists them under (`OPEN_DEFAULT`, `SET_MODE_AUTO`, …), conditions as `Mode =` and `Door State =`, and the install steps no longer explain how to add a driver.
 - Troubleshooting: a property added by an automatic update does not show until Composer Pro is quit and reopened (seen with `Tile Tap Action` after the update to v2.2.1-beta.1).
-- **Auto Update no longer switches itself off after a self-update** ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)). Seen twice on a controller: the property read Off after the driver updated itself, so automatic updates stopped. The driver now saves the channel just before it installs and restores it on the first start afterwards. The old version does the saving, so the protection starts with the update *after* the first version that carries this. Covered by four offline tests; not yet confirmed on a controller.
+- **Auto Update no longer switches itself off after a self-update** ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)). Seen once on a controller: the driver read the property as Off after it updated itself, so automatic updates stopped. (A second apparent case turned out to be Composer Pro showing a stale value.) The driver now saves the channel just before it installs and restores it on the first start afterwards. The old version does the saving, so the protection starts with the update *after* the first version that carries this. Covered by four offline tests; not yet confirmed on a controller.
 - `Driver Version` moved to the bottom of the Properties tab, directly above `Auto Update`, so the version and the update settings are read together ([#11](https://github.com/mattstein111/control4-autoslidingdoor/issues/11)). Display order only; no setting changes.
 
 ## v2.2.1-beta.1 — 2026-12-04

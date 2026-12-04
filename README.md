@@ -52,14 +52,15 @@ The same guide, shortened, is in the driver's **Documentation** tab in Composer.
 
 If the operator's inputs work the other way round (open contact = active), the driver has an invert setting for each one.
 
+**Tested with:** a sliding door operator with two dry-contact inputs (one enables automatic operation, one opens the door), driven by two Control4 relays, with the door position taken from a security panel zone.
+
 > **Safety.** This driver only closes and opens relays. It adds no obstruction or presence sensing. The door operator's own safety devices must be installed and working, exactly as they would be without Control4.
 
 ## Install
 
 1. **Download** `autoslidingdoor.c4z` from the [latest release](https://github.com/mattstein111/control4-autoslidingdoor/releases/latest). Don't rename the file.
-2. **Add it to Composer Pro:** *Driver → Add or Update Driver or Agent*, and pick the file.
-3. **Add it to a room:** in System Design, search the local drivers for **Auto Sliding Door** and add it.
-4. **Connect it.** In *Connections → Control/AV*:
+2. **Add the driver** in Composer Pro and put **Auto Sliding Door** in a room, as for any third-party driver.
+3. **Connect it.** In *Connections → Control/AV*:
 
    | Driver connection | Connect to | Needed? |
    |---|---|---|
@@ -68,9 +69,9 @@ If the operator's inputs work the other way round (open contact = active), the d
    | **Door Contact** | The contact wired to the door's position output | Recommended. Without it `Door State` stays Unknown and the door events never fire. |
    | **Open**, **Off**, **Hold**, **Auto** | A keypad button (see [Keypad buttons](#keypad-buttons)) | Optional |
 
-5. **Check the Properties tab.** `Contact Status` should read **Connected**. Set `Default Open Duration (s)` to how long the door should stay open for one "open" request (default 5).
-6. **Show the tile:** *Room Properties → Navigator tab → Device Visibility*. Refresh Navigators.
-7. **Run the commissioning test.**
+4. **Check the Properties tab.** `Contact Status` should read **Connected**. Set `Default Open Duration (s)` to how long the door should stay open for one "open" request (default 5).
+5. **Show the tile:** *Room Properties → Navigator tab → Device Visibility*. Refresh Navigators.
+6. **Run the commissioning test.**
 
 Use one driver per door.
 
@@ -109,12 +110,12 @@ Do this at the door. It takes about three minutes.
 
 ### One button that does everything (recommended)
 
-In Programming, on any button (keypad, remote, or a button from another driver):
+In Programming, on any button (keypad, remote, or a button from another driver). Select Auto Sliding Door as the device, choose **Device Specific Command**, and pick the command from the drop-down:
 
 | Button event | Command to add |
 |---|---|
-| When the button is **pressed** | Auto Sliding Door → **On Button Pressed** (`BUTTON_PRESSED`) |
-| When the button is **released** | Auto Sliding Door → **On Button Released** (`BUTTON_RELEASED`) |
+| When the button is **pressed** | Auto Sliding Door → `BUTTON_PRESSED` |
+| When the button is **released** | Auto Sliding Door → `BUTTON_RELEASED` |
 
 The driver then works out what the customer did:
 
@@ -139,21 +140,23 @@ The LED of every connected button shows the current mode: blue = Off, amber = Ho
 
 ### Commands
 
-| Command | Name in the command list | What it does |
+In Programming, select the driver, choose **Device Specific Command**, and pick from the drop-down. The commands are listed by the names in the first column.
+
+| Command in Programming | Same thing on the Actions tab | What it does |
 |---|---|---|
-| Open Door | `OPEN_DEFAULT` | Opens for `Default Open Duration`, then lets the door close. Mode does not change. |
-| Open Door for N Seconds | `OPEN_FOR_N` | Same, for the number of seconds you give (1–600). Sending it again restarts the count. |
-| Set Mode to Off | `SET_MODE_OFF` | Releases both relays. Cancels a pending open. |
-| Set Mode to Hold | `SET_MODE_HOLD` | Holds the door open. |
-| Set Mode to Auto | `SET_MODE_AUTO` | Turns the door's motion sensors on. |
-| Cancel Pending Open | `CANCEL_OPEN` | Ends an Open Door early. Mode does not change. |
-| On Button Pressed / Released | `BUTTON_PRESSED` / `BUTTON_RELEASED` | For the [one-button setup](#one-button-that-does-everything-recommended). |
+| `OPEN_DEFAULT` | Open Door | Opens for `Default Open Duration`, then lets the door close. Mode does not change. |
+| `OPEN_FOR_N` | Open Door for N Seconds | Same, for the number of seconds you give (1–600). Sending it again restarts the count. |
+| `SET_MODE_OFF` | Set Mode to Off | Releases both relays. Cancels a pending open. |
+| `SET_MODE_HOLD` | Set Mode to Hold | Holds the door open. |
+| `SET_MODE_AUTO` | Set Mode to Auto | Turns the door's motion sensors on. |
+| `CANCEL_OPEN` | Cancel Pending Open | Ends an Open Door early. Mode does not change. |
+| `BUTTON_PRESSED` / `BUTTON_RELEASED` | On Button Pressed / Released | For the [one-button setup](#one-button-that-does-everything-recommended). |
 
 - Setting the mode the door is already in does nothing: no event, no relay change.
 - Any mode change cancels a pending Open Door.
 - Open Door while in Hold is harmless; the door is already open.
 
-The same commands are on the driver's **Actions** tab for testing.
+The Actions tab runs the same commands at the click of a button, which is the quick way to test.
 
 ### Events
 
@@ -165,7 +168,7 @@ The same commands are on the driver's **Actions** tab for testing.
 
 ### Conditions and variables
 
-- **Conditions:** `Mode is` Off / Hold / Auto, and `Door is` Open / Closed / Unknown.
+- **Conditions** (Conditionals tab): `Mode` = Off / Hold / Auto, and `Door State` = Open / Closed / Unknown.
 - **Variables (read-only):** `MODE` and `DOOR_STATE`, with the same values. Other drivers can watch them. To change the mode, use the commands.
 
 ### Common jobs
@@ -174,19 +177,19 @@ The same commands are on the driver's **Actions** tab for testing.
 
 ```
 Scheduler: every day at 7:00 AM
-  Auto Sliding Door → Set Mode to Auto
+  Auto Sliding Door → SET_MODE_AUTO
 
 Scheduler: every day at 10:00 PM
-  Auto Sliding Door → Set Mode to Off
+  Auto Sliding Door → SET_MODE_OFF
 ```
 
-**Mode buttons in the Control4 app.** Add the **Custom Buttons** agent, create three buttons for the room (`Auto`, `Hold Open`, `Off`), and program each button to send the matching Set Mode command. The tile itself stays "open once". If one tile that steps through the modes is enough, set `Tile Tap Action` to **Cycle Mode** instead.
+**Mode buttons in the Control4 app.** Add the **Custom Buttons** agent, create three buttons for the room (`Auto`, `Hold Open`, `Off`), and program each button to send the matching `SET_MODE_…` command. The tile itself stays "open once". If one tile that steps through the modes is enough, set `Tile Tap Action` to **Cycle Mode** instead.
 
 **A warning when the door is left open.** Set `Still Open Time (s)` to 300 (5 minutes), then:
 
 ```
 When Auto Sliding Door → Still Open
-  If Auto Sliding Door → Mode is Off
+  If Auto Sliding Door → Mode = Off
     Announcement: "The sliding door has been open for five minutes"
 ```
 
@@ -194,8 +197,8 @@ When Auto Sliding Door → Still Open
 
 ```
 When the doorbell is pressed
-  If Auto Sliding Door → Mode is Off
-    Auto Sliding Door → Open Door for 10 Seconds
+  If Auto Sliding Door → Mode = Off
+    Auto Sliding Door → OPEN_FOR_N, Seconds = 10
 ```
 
 **A light or announcement that follows the mode.** Use the three `Mode Changed` events. They only fire on a real change, so repeated commands don't repeat the announcement.
@@ -243,7 +246,7 @@ What to know before turning it on:
 - `Last Update Check` shows when the driver last checked and what happened.
 - **Install Latest Release (Force)** (Actions tab) reinstalls the current version to repair a bad install.
 
-**Known issue ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)):** twice, `Auto Update` came back as Off after the driver updated itself, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update *after* the first version that has it, and it is not yet confirmed on a controller. After an update, check that `Auto Update` still shows your channel; if it reads Off, set it again.
+**Known issue ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)):** once, after the driver updated itself, it behaved as if `Auto Update` were Off, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update *after* the first version that has it, and it is not yet confirmed on a controller. After an update, check that `Auto Update` still shows your channel; if it reads Off, set it again.
 
 To update by hand, repeat Install steps 1 and 2 with the new file.
 

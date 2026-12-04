@@ -850,7 +850,7 @@ local function configuredChannel()
   return "Off"
 end
 
--- Issue #6: twice on hardware, Auto Update read Off after a self-update that
+-- Issue #6: once on hardware, Auto Update read Off after a self-update that
 -- had been installed on the Beta channel, which silently stopped all further
 -- updates. The install path persists the channel in force; the first boot
 -- afterwards puts it back if the property no longer agrees. One-shot: the

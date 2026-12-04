@@ -447,7 +447,7 @@ return function(T)
     T.eq(downloads(h), 1, "Check for Updates Now is the explicit retry")
   end)
 
-  -- Issue #6: twice on hardware the Auto Update property came back as Off
+  -- Issue #6: once on hardware the Auto Update property came back as Off
   -- after a self-update. The channel in force at install time is persisted and
   -- put back once, on the first boot after the install.
   local function installThenReload(T, afterInstall)

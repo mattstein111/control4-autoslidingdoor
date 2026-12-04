@@ -50,6 +50,8 @@
   <li>The <strong>History agent</strong>, if you want door activity in the Control4 app.</li>
 </ul>
 
+<p><strong>Tested with:</strong> a sliding door operator with two dry-contact inputs (one enables automatic operation, one opens the door), driven by two Control4 relays, with the door position taken from a security panel zone.</p>
+
 <div class="warn">
   <strong>Safety.</strong> This driver only closes and opens relays. It adds no obstruction or presence sensing. The door operator's own safety devices must be installed and working, exactly as they would be without Control4.
 </div>
@@ -115,8 +117,8 @@
 
 <table>
   <tr><th>Button event</th><th>Command to add</th></tr>
-  <tr><td>When the button is <strong>pressed</strong></td><td>Auto Sliding Door &rarr; <strong>On Button Pressed</strong> (<code>BUTTON_PRESSED</code>)</td></tr>
-  <tr><td>When the button is <strong>released</strong></td><td>Auto Sliding Door &rarr; <strong>On Button Released</strong> (<code>BUTTON_RELEASED</code>)</td></tr>
+  <tr><td>When the button is <strong>pressed</strong></td><td>Auto Sliding Door &rarr; Device Specific Command &rarr; <code>BUTTON_PRESSED</code></td></tr>
+  <tr><td>When the button is <strong>released</strong></td><td>Auto Sliding Door &rarr; Device Specific Command &rarr; <code>BUTTON_RELEASED</code></td></tr>
 </table>
 
 <p>The driver then works out what the customer did:</p>
@@ -139,15 +141,17 @@
 
 <h3>Commands</h3>
 
+<p>In Programming, select the driver, choose <em>Device Specific Command</em>, and pick from the drop-down. The commands are listed by the names in the first column. The Actions tab runs the same commands at the click of a button, for testing.</p>
+
 <table>
-  <tr><th>Command</th><th>Name in the command list</th><th>What it does</th></tr>
-  <tr><td>Open Door</td><td><code>OPEN_DEFAULT</code></td><td>Opens for <em>Default Open Duration</em>, then lets the door close. Mode does not change.</td></tr>
-  <tr><td>Open Door for N Seconds</td><td><code>OPEN_FOR_N</code></td><td>Same, for the number of seconds you give (1&ndash;600). Sending it again restarts the count.</td></tr>
-  <tr><td>Set Mode to Off</td><td><code>SET_MODE_OFF</code></td><td>Releases both relays. Cancels a pending open.</td></tr>
-  <tr><td>Set Mode to Hold</td><td><code>SET_MODE_HOLD</code></td><td>Holds the door open.</td></tr>
-  <tr><td>Set Mode to Auto</td><td><code>SET_MODE_AUTO</code></td><td>Turns the door's motion sensors on.</td></tr>
-  <tr><td>Cancel Pending Open</td><td><code>CANCEL_OPEN</code></td><td>Ends an <em>Open Door</em> early. Mode does not change.</td></tr>
-  <tr><td>On Button Pressed / Released</td><td><code>BUTTON_PRESSED</code> / <code>BUTTON_RELEASED</code></td><td>For the one-button setup above.</td></tr>
+  <tr><th>Command in Programming</th><th>Same thing on the Actions tab</th><th>What it does</th></tr>
+  <tr><td><code>OPEN_DEFAULT</code></td><td>Open Door</td><td>Opens for <em>Default Open Duration</em>, then lets the door close. Mode does not change.</td></tr>
+  <tr><td><code>OPEN_FOR_N</code></td><td>Open Door for N Seconds</td><td>Same, for the number of seconds you give (1&ndash;600). Sending it again restarts the count.</td></tr>
+  <tr><td><code>SET_MODE_OFF</code></td><td>Set Mode to Off</td><td>Releases both relays. Cancels a pending open.</td></tr>
+  <tr><td><code>SET_MODE_HOLD</code></td><td>Set Mode to Hold</td><td>Holds the door open.</td></tr>
+  <tr><td><code>SET_MODE_AUTO</code></td><td>Set Mode to Auto</td><td>Turns the door's motion sensors on.</td></tr>
+  <tr><td><code>CANCEL_OPEN</code></td><td>Cancel Pending Open</td><td>Ends an <em>Open Door</em> early. Mode does not change.</td></tr>
+  <tr><td><code>BUTTON_PRESSED</code> / <code>BUTTON_RELEASED</code></td><td>On Button Pressed / Released</td><td>For the one-button setup above.</td></tr>
 </table>
 
 <p>Setting the mode the door is already in does nothing: no event, no relay change.</p>
@@ -164,7 +168,7 @@
 <h3>Conditions and variables</h3>
 
 <ul>
-  <li>Conditions: <strong>Mode is</strong> Off / Hold / Auto, and <strong>Door is</strong> Open / Closed / Unknown.</li>
+  <li>Conditions (Conditionals tab): <strong>Mode</strong> = Off / Hold / Auto, and <strong>Door State</strong> = Open / Closed / Unknown.</li>
   <li>Variables (read-only): <code>MODE</code> and <code>DOOR_STATE</code>, with the same values. To change the mode, use the commands.</li>
 </ul>
 
@@ -172,10 +176,10 @@
 
 <table>
   <tr><th>Customer wants</th><th>Program this</th></tr>
-  <tr><td>Door in Auto during the day, Off at night</td><td>Scheduler event in the morning &rarr; Set Mode to Auto. Scheduler event in the evening &rarr; Set Mode to Off. This also puts the door back in Auto after a restart.</td></tr>
-  <tr><td>Mode buttons in the Control4 app</td><td>Custom Buttons agent: three buttons (Auto, Hold Open, Off), each sending the matching Set Mode command.</td></tr>
-  <tr><td>A warning when the door is left open</td><td>Set <em>Still Open Time (s)</em> (300 = 5 minutes). On <em>Still Open</em>, if Mode is Off, send an announcement or notification.</td></tr>
-  <tr><td>Doorbell opens the door</td><td>On the doorbell press, if Mode is Off &rarr; Open Door for N Seconds.</td></tr>
+  <tr><td>Door in Auto during the day, Off at night</td><td>Scheduler event in the morning &rarr; <code>SET_MODE_AUTO</code>. Scheduler event in the evening &rarr; <code>SET_MODE_OFF</code>. This also puts the door back in Auto after a restart.</td></tr>
+  <tr><td>Mode buttons in the Control4 app</td><td>Custom Buttons agent: three buttons (Auto, Hold Open, Off), each sending the matching <code>SET_MODE_&hellip;</code> command.</td></tr>
+  <tr><td>A warning when the door is left open</td><td>Set <em>Still Open Time (s)</em> (300 = 5 minutes). On <em>Still Open</em>, if Mode = Off, send an announcement or notification.</td></tr>
+  <tr><td>Doorbell opens the door</td><td>On the doorbell press, if Mode = Off &rarr; <code>OPEN_FOR_N</code>.</td></tr>
   <tr><td>A light or announcement that follows the mode</td><td>Use the three Mode Changed events.</td></tr>
 </table>
 
@@ -215,7 +219,7 @@
   <li>The controller needs internet access to <code>github.com</code> and <code>api.github.com</code>.</li>
   <li>The driver file must keep the name <code>autoslidingdoor.c4z</code>.</li>
   <li><em>Last Update Check</em> shows when the driver last checked and what happened. <em>Install Latest Release (Force)</em> reinstalls the current version to repair a bad install. The driver never installs an older version.</li>
-  <li>Known issue: twice, <em>Auto Update</em> came back as Off after the driver updated itself, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update <em>after</em> the first version that has it, and it is not yet confirmed on a controller. After an update, check that <em>Auto Update</em> still shows your channel; if it reads Off, set it again.</li>
+  <li>Known issue: once, after the driver updated itself, it behaved as if <em>Auto Update</em> were Off, which stops further updates. The driver now remembers the channel across a self-update and puts it back, but that protection only starts with the update <em>after</em> the first version that has it, and it is not yet confirmed on a controller. After an update, check that <em>Auto Update</em> still shows your channel; if it reads Off, set it again.</li>
 </ul>
 
 <h2>History</h2>
