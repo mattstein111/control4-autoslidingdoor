@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.2.0 — 2026-12-03
+
+**First stable release since v2.0.1.** Ready for general use, with limited testing: every feature below was checked on one installation (EA-5, OS 3.4.x, one sliding door), backed by an 83-case offline test suite. Other controllers, OS versions and door hardware are untested. Please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) if something misbehaves.
+
+No functional changes from `v2.2.0-beta.2`. If you are coming from **v2.0.1**, this release brings everything from v2.1.0, v2.1.1 and the v2.2.0 betas (details in the entries below):
+
+- **Auto Update** ([#5](https://github.com/mattstein111/control4-autoslidingdoor/issues/5)): the driver can install new releases of itself from GitHub Releases. It is **Off by default**; set the `Auto Update` property to Release or Beta to turn it on. v2.0.1 has no updater, so this one install is still done by hand in Composer.
+- **`MODE` and `DOOR_STATE` are real Director variables** ([#3](https://github.com/mattstein111/control4-autoslidingdoor/issues/3)). They were documented before but never created.
+- **Device history shows in the Control4 app** ([#4](https://github.com/mattstein111/control4-autoslidingdoor/issues/4)).
+
+Changes you may notice when updating from v2.0.1:
+
+- History is recorded under **`Locks & Sensors` / `Sliding Door`** (was `Motorization` / `Sliding Door`), and the entries are renamed: `Mode Changed to Off/Hold/Auto`, `Door Opened`, `Door Closed`, `Door Still Open` (now severity Warning). Anything that filters history by the old names needs updating. Programming events are unchanged.
+- New properties: `Auto Update`, `Latest Available Version`, `Update Download URL`, `Last Update Check`. New actions: **Check for Updates Now**, **Install Latest Release (Force)**.
+
+Known issue:
+
+- [#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6): seen once. When `Auto Update` was changed and an update installed seconds later, the reloaded driver read the setting as Off while Composer still showed Beta, so automatic checks stopped. If `Last Update Check` stops advancing, set `Auto Update` to Off and back to your channel.
+
+Also in this release:
+
+- Documentation tab now opens with a link to the GitHub repository.
+- Driver `<version>` 9 → 10.
+
 ## v2.2.0-beta.2 — 2026-10-15
 
 - Version-only bump: release **N+1** for the on-hardware auto-update smoke test ([#5](https://github.com/mattstein111/control4-autoslidingdoor/issues/5)). Install `v2.2.0-beta.1` from its release asset, set `Auto Update` = Beta, and the driver should update itself to this release. No functional changes.

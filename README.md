@@ -15,6 +15,8 @@ A Control4 DriverWorks driver that turns a motion-sensor-enabled sliding door �
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Control4](https://img.shields.io/badge/Control4-OS%202.9%2B-orange)](https://www.control4.com/os3/)
 
+> **Status: stable, with limited testing.** v2.2.0 is ready for general use. It has been tested on one installation (EA-5, OS 3.4.x, one sliding door) and by the offline test suite. Other controllers, OS versions and door hardware are untested. If something misbehaves, please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues).
+
 ## At a glance
 
 - **One experience-button device** instead of two raw relays + a contact sensor
@@ -121,7 +123,7 @@ The driver is hardware-agnostic on relay and sensor implementation — wire it t
 
 ## Auto Update
 
-From v2.2.0-beta.1 the driver can update itself from this repo's [GitHub Releases](https://github.com/mattstein111/control4-autoslidingdoor/releases). You install it once through Composer; after that, new releases install themselves with no Composer visit, keeping bindings, properties and programming.
+From v2.2.0 the driver can update itself from this repo's [GitHub Releases](https://github.com/mattstein111/control4-autoslidingdoor/releases). You install it once through Composer; after that, new releases install themselves with no Composer visit, keeping bindings, properties and programming.
 
 ### Channels (`Auto Update` property)
 
@@ -142,7 +144,7 @@ From v2.2.0-beta.1 the driver can update itself from this repo's [GitHub Release
 
 | Property | Shows |
 |---|---|
-| `Driver Version` | The running version (e.g. `2.2.0-beta.1`) |
+| `Driver Version` | The running version (e.g. `2.2.0`) |
 | `Latest Available Version` | Newest tag found on the channel at the last check, or `(none)` |
 | `Update Download URL` | Release page of a newer version, when there is one |
 | `Last Update Check` | Time of the last check and its outcome: `up to date (…)`, `update available: …`, `installing …`, `check failed: HTTP 403`, … |
@@ -174,6 +176,10 @@ sequenceDiagram
 - **One install at a time.** A second trigger while a download is in flight is ignored.
 - **Never downgrades.** Automatic installs need a strictly newer tag; Force allows equal but never older. Ordering: `v2.2.0` > `v2.2.0-rc.1` > `v2.2.0-beta.10` > `v2.2.0-beta.9`; any number of parts (`0.9.1.9` > `0.9.1.8`); `v`/`V` and prerelease case don't matter; `+build` metadata is ignored.
 - **Highest, not latest.** The channel's highest version wins, so a stable hotfix published after a beta doesn't hide the beta from the Beta channel.
+
+### Known issue
+
+[#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6), seen once: when `Auto Update` was changed and an update installed seconds later, the reloaded driver read the setting as Off while Composer still showed Beta, so automatic checks stopped. If `Last Update Check` stops advancing, set `Auto Update` to Off and back to your channel.
 
 ### Requirements
 
@@ -495,6 +501,7 @@ Set the **Debug Mode** property to `On`. Verbose output prints to Composer's Lua
 | Mode-changed event doesn't fire | Mode wasn't actually transitioning (re-set to same mode is a no-op) | Confirm starting mode; check the Mode property |
 | Door state stuck on `Unknown` | `Door Contact` connection isn't wired (or not detected) | Check the `Contact Status` property; rewire if needed |
 | Update never installs | `Auto Update` is Off, or the controller can't reach GitHub | Read `Last Update Check`; run **Check for Updates Now**. With Lua output open, an install logs `Downloading …` → `Downloaded N bytes (http 302)` → `Install SOAP sent` |
+| `Last Update Check` has stopped advancing although `Auto Update` shows Beta/Release | The driver read the setting as Off after a self-update ([#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6)) | Set `Auto Update` to Off, then back to your channel |
 | `Last Update Check` says `check failed: HTTP 403` | GitHub anonymous rate limit (60/h per public IP, shared by everything behind your router) | Wait an hour; the 24h check will retry |
 | `Skipping initial update check` in Lua output | An install was attempted < 5 minutes ago (anti-loop guard) | Normal right after an update. Otherwise use **Check for Updates Now** or **Install Latest Release (Force)** |
 | Nothing in the device's History in the app | History agent missing, or driver older than v2.1.1 ([#4](https://github.com/mattstein111/control4-autoslidingdoor/issues/4)) | Add the History agent; update the driver. Check Lua output for `RecordHistory did not store` or `RegisterEvents …` warnings (printed even with Debug Mode Off) |

@@ -16,7 +16,14 @@
 
 <h1>Auto Sliding Door</h1>
 
+<div style="border: 1px solid #888; background: #f4f8ff; padding: 8px 10px; margin: 8px 0;">
+  <strong>Source, releases and issue reports:</strong><br>
+  <a href="https://github.com/mattstein111/control4-autoslidingdoor">https://github.com/mattstein111/control4-autoslidingdoor</a>
+</div>
+
 <p>Experience-button driver for a motion-sensor-enabled sliding door wired with two contact closures and a position contact sensor.</p>
+
+<p><strong>Status:</strong> stable, with limited testing. This driver has been tested on one installation (EA-5, OS 3.4.x). Other controllers, OS versions and door hardware are untested. Please report problems at the link above.</p>
 
 <h2>Hardware model</h2>
 
@@ -122,6 +129,8 @@
 </ul>
 
 <p>Actions: <em>Check for Updates Now</em>, and <em>Install Latest Release (Force)</em>, which reinstalls the channel's latest even if it's already running (repair / retry) but never installs an older version. <strong>Last Update Check</strong> shows when the driver last checked and what happened. Updates keep bindings, properties and programming. The controller needs internet access to github.com, and the driver file must be named <code>autoslidingdoor.c4z</code>.</p>
+
+<p><strong>Known issue:</strong> seen once, when <strong>Auto Update</strong> was changed and an update installed seconds later, the reloaded driver read the setting as Off while Composer still showed Beta, so automatic checks stopped. If <strong>Last Update Check</strong> stops advancing, set <strong>Auto Update</strong> to Off and back to your channel.</p>
 
 <h2>History</h2>
 
