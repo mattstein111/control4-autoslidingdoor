@@ -264,6 +264,7 @@ First set `Debug Mode` to **On** and open the Lua Output window. Every command, 
 | Keypad LED does not change colour | The button must be connected to one of the driver's Open / Off / Hold / Auto connections, and the keypad must support LED colours. |
 | No history in the app | Add the History agent. |
 | Update does not install | Read `Last Update Check`. Check `Auto Update` is not Off and the controller can reach GitHub. `HTTP 403` means GitHub's hourly limit for the site's internet address was reached; it clears within the hour. |
+| A property from the release notes is missing after an automatic update | Composer Pro keeps the old property list while it stays open. Quit Composer completely and reconnect. |
 | `Last Update Check` has stopped changing | Known issue [#6](https://github.com/mattstein111/control4-autoslidingdoor/issues/6). Set `Auto Update` to Off and back again. |
 
 Still stuck? [Open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) with the `Driver Version`, the controller model and OS version, and the Lua output.
