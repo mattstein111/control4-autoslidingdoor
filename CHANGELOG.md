@@ -2,7 +2,7 @@
 
 ## v2.2.0 — 2026-12-03
 
-**First stable release since v2.0.1.** Ready for general use, with limited testing: every feature below was checked on one installation (EA-5, OS 3.4.x, one sliding door), backed by a 90-case offline test suite. Other controllers, OS versions and door hardware are untested. Please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) if something misbehaves.
+**First stable release since v2.0.1.** Ready for general use, with limited testing: every feature below was checked on one installation (EA-5, OS 3.4.x, one sliding door), backed by a 97-case offline test suite. Other controllers, OS versions and door hardware are untested. Please [open an issue](https://github.com/mattstein111/control4-autoslidingdoor/issues) if something misbehaves.
 
 One fix since `v2.2.0-beta.2`: keypad buttons bound to the driver's `Off`, `Hold` and `Auto` connections now set that mode ([#8](https://github.com/mattstein111/control4-autoslidingdoor/issues/8)). Before, all four button connections opened the door. This fix is covered by the offline tests and has not yet been checked on a physical keypad. If you are coming from **v2.0.1**, this release brings everything from v2.1.0, v2.1.1 and the v2.2.0 betas (details in the entries below):
 
@@ -13,6 +13,7 @@ One fix since `v2.2.0-beta.2`: keypad buttons bound to the driver's `Off`, `Hold
 Changes you may notice when updating from v2.0.1:
 
 - History is recorded under **`Locks & Sensors` / `Sliding Door`** (was `Motorization` / `Sliding Door`), and the entries are renamed: `Mode Changed to Off/Hold/Auto`, `Door Opened`, `Door Closed`, `Door Still Open` (now severity Warning). Anything that filters history by the old names needs updating. Programming events are unchanged.
+- New property **`Tile Tap Action`** ([#10](https://github.com/mattstein111/control4-autoslidingdoor/issues/10)): choose what a tap on the Navigator tile does. `Open Door` (default, as before) opens once; `Cycle Mode` steps the mode Off → Auto → Hold → Off. Covered by the offline tests, not yet checked on a controller.
 - New properties: `Auto Update`, `Latest Available Version`, `Update Download URL`, `Last Update Check`. New actions: **Check for Updates Now**, **Install Latest Release (Force)**.
 
 Known issue:

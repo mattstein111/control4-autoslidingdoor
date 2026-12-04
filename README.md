@@ -28,7 +28,7 @@ The same guide, shortened, is in the driver's **Documentation** tab in Composer.
 
 ## What the customer gets
 
-- **One tile** in the Control4 app. A tap opens the door once. The icon shows the mode: gray = Off, amber = Hold, green = Auto.
+- **One tile** in the Control4 app. A tap opens the door once, or steps through the modes if you set it that way. The icon shows the mode: gray = Off, amber = Hold, green = Auto.
 - **One keypad button that does everything:** press once to open, twice for Auto, hold to keep the door open. Two lines of programming per button.
 - **Or one button per function**, with LEDs that show the current mode.
 - **Programming hooks** for everything else: commands, events, conditions and variables.
@@ -102,7 +102,7 @@ Do this at the door. It takes about three minutes.
 >
 > If the door should normally be in Auto, add scheduled programming that sets the mode. See [Common jobs](#common-jobs).
 
-- **The tile only opens the door.** A tap never changes the mode, so a guest letting themselves out cannot leave the door held open. Modes are changed from a keypad button, a Custom Button, or programming.
+- **The tile only opens the door, unless you change it.** By default a tap never changes the mode, so a guest letting themselves out cannot leave the door held open. Set `Tile Tap Action` to **Cycle Mode** and each tap steps the mode instead: Off → Auto → Hold → Off. The tile then no longer opens the door once; anyone with the app can leave the door held open.
 - **Hold has no time limit by default.** Set `Hold Duration (s)` if the door should return to Off by itself.
 
 ## Keypad buttons
@@ -180,7 +180,7 @@ Scheduler: every day at 10:00 PM
   Auto Sliding Door → Set Mode to Off
 ```
 
-**Mode buttons in the Control4 app.** Add the **Custom Buttons** agent, create three buttons for the room (`Auto`, `Hold Open`, `Off`), and program each button to send the matching Set Mode command. The tile itself stays "open once".
+**Mode buttons in the Control4 app.** Add the **Custom Buttons** agent, create three buttons for the room (`Auto`, `Hold Open`, `Off`), and program each button to send the matching Set Mode command. The tile itself stays "open once". If one tile that steps through the modes is enough, set `Tile Tap Action` to **Cycle Mode** instead.
 
 **A warning when the door is left open.** Set `Still Open Time (s)` to 300 (5 minutes), then:
 
@@ -210,6 +210,7 @@ With the History agent in the project, the device's history in the Control4 app 
 |---|---|---|
 | `Mode`, `Door State`, `Contact Status`, `Driver Version` | | Read-only status. |
 | `Default Open Duration (s)` | 5 | How long Open Door and a tile tap keep the door open. 1–600. |
+| `Tile Tap Action` | Open Door | What a tap on the tile does. **Open Door** opens once and leaves the mode alone. **Cycle Mode** steps Off → Auto → Hold → Off. Keypad buttons are not affected. |
 | `Hold Duration (s)` | 0 | Return from Hold to Off after this long. 0 = never. Up to 3600. |
 | `Still Open Time (s)` | 0 | Fire `Still Open` after the door has been open this long. 0 = off. Up to 3600. |
 | `Invert Open Door Relay`, `Invert Arm Motion Relay`, `Invert Door Contact` | No | For wiring that works the other way round. See [Commissioning test](#commissioning-test). |
@@ -274,7 +275,7 @@ Text you can hand over, for the one-button setup:
 > - **Press twice quickly** for automatic: the door opens when someone walks up to it.
 > - **Press and hold** to keep the door open.
 > - **Press once** again to go back to normal.
-> - The door tile in the Control4 app opens the door once. Gray = normal, amber = held open, green = automatic.
+> - The door tile in the Control4 app opens the door once. *(If `Tile Tap Action` is Cycle Mode, write instead: each tap on the tile changes the mode.)* Gray = normal, amber = held open, green = automatic.
 
 ---
 

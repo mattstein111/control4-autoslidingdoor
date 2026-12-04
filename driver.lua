@@ -109,6 +109,7 @@ local GESTURE = {
 local CFG = {
   debug                = false,
   default_open_seconds = 5,
+  tile_cycles_mode     = false,
   hold_seconds         = 0,
   still_open_seconds   = 0,
   invert_open_relay    = false,
@@ -157,6 +158,7 @@ end
 local function refreshConfig()
   CFG.debug                = (Properties["Debug Mode"] == "On")
   CFG.default_open_seconds = asInt(Properties["Default Open Duration (s)"], 5)
+  CFG.tile_cycles_mode     = (Properties["Tile Tap Action"] == "Cycle Mode")
   CFG.hold_seconds         = asInt(Properties["Hold Duration (s)"], 0)
   CFG.still_open_seconds   = asInt(Properties["Still Open Time (s)"], 0)
   CFG.invert_open_relay    = asBool(Properties["Invert Open Door Relay"])
@@ -1047,8 +1049,22 @@ PROXY_CMDS = {}
 -- bound to one of the four BUTTON_LINK connections. Each binding has its own
 -- action (issue #8: every one of them used to open the door, because the
 -- binding ID was ignored). A click on any other binding is ignored.
+--
+-- The tile's action is the dealer's choice (issue #10, property "Tile Tap
+-- Action"): open the door once, or step the mode Off -> Auto -> Hold -> Off.
+-- Any value other than "Cycle Mode" means open the door.
+local NEXT_MODE = { Off = "Auto", Auto = "Hold", Hold = "Off" }
+
+local function onTileTap()
+  if CFG.tile_cycles_mode then
+    SetMode(NEXT_MODE[STATE.mode] or "Off", true)
+  else
+    OpenForN(CFG.default_open_seconds)
+  end
+end
+
 local CLICK_ACTIONS = {
-  [PROXY_ID] = function() OpenForN(CFG.default_open_seconds) end,
+  [PROXY_ID] = onTileTap,
   [BL_OPEN]  = function() OpenForN(CFG.default_open_seconds) end,
   [BL_OFF]   = function() SetMode("Off",  true) end,
   [BL_HOLD]  = function() SetMode("Hold", true) end,

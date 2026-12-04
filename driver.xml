@@ -5,7 +5,7 @@
   <model>Motion + Hold Experience Button</model>
   <creator>Matt Stein</creator>
   <created>05/26/2026 12:00 PM</created>
-  <modified>12/03/2026 08:12 PM</modified>
+  <modified>12/04/2026 09:00 AM</modified>
   <version>10</version>
   <control>lua_gen</control>
   <driver>DriverWorks</driver>
@@ -89,7 +89,18 @@
         <default>5</default>
         <minimum>1</minimum>
         <maximum>600</maximum>
-        <tooltip>How long the door is kept open by the 'Open Door' action and by a tap on the Navigator tile. (default 5)</tooltip>
+        <tooltip>How long the door is kept open by the 'Open Door' action and by a tap on the Navigator tile (when Tile Tap Action is Open Door). (default 5)</tooltip>
+      </property>
+      <property>
+        <name>Tile Tap Action</name>
+        <type>LIST</type>
+        <items>
+          <item>Open Door</item>
+          <item>Cycle Mode</item>
+        </items>
+        <default>Open Door</default>
+        <readonly>false</readonly>
+        <tooltip>What a tap on the Navigator tile does. Open Door = open for the Default Open Duration, mode unchanged. Cycle Mode = step the mode Off, Auto, Hold, Off. Keypad buttons are not affected. (default Open Door)</tooltip>
       </property>
       <property>
         <name>Hold Duration (s)</name>

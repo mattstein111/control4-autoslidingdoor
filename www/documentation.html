@@ -103,7 +103,7 @@
 </div>
 
 <ul>
-  <li><strong>The tile only opens the door.</strong> A tap never changes the mode, so a guest cannot leave the door held open. Modes are changed from a keypad button, a Custom Button, or programming.</li>
+  <li><strong>The tile only opens the door, unless you change it.</strong> By default a tap never changes the mode, so a guest cannot leave the door held open. Set <em>Tile Tap Action</em> to <em>Cycle Mode</em> and each tap steps the mode instead: Off &rarr; Auto &rarr; Hold &rarr; Off. The tile then no longer opens the door once; anyone with the app can leave the door held open.</li>
   <li><strong>Hold has no time limit by default.</strong> Set <em>Hold Duration (s)</em> if the door should return to Off by itself.</li>
 </ul>
 
@@ -185,6 +185,7 @@
   <tr><th>Property</th><th>Default</th><th>What it does</th></tr>
   <tr><td>Mode, Door State, Contact Status</td><td>&nbsp;</td><td>Read-only status.</td></tr>
   <tr><td>Default Open Duration (s)</td><td>5</td><td>How long <em>Open Door</em> and a tile tap keep the door open. 1&ndash;600.</td></tr>
+  <tr><td>Tile Tap Action</td><td>Open Door</td><td>What a tap on the tile does. <em>Open Door</em> opens once and leaves the mode alone. <em>Cycle Mode</em> steps Off &rarr; Auto &rarr; Hold &rarr; Off. Keypad buttons are not affected.</td></tr>
   <tr><td>Hold Duration (s)</td><td>0</td><td>Return from Hold to Off after this long. 0 = never. Up to 3600.</td></tr>
   <tr><td>Still Open Time (s)</td><td>0</td><td>Fire <em>Still Open</em> after the door has been open this long. 0 = off. Up to 3600.</td></tr>
   <tr><td>Invert Open Door Relay<br>Invert Arm Motion Relay<br>Invert Door Contact</td><td>No</td><td>For wiring that works the other way round. See <em>If a step does the opposite</em>.</td></tr>
@@ -248,7 +249,7 @@
   <li><strong>Press twice quickly</strong> for automatic: the door opens when someone walks up to it.</li>
   <li><strong>Press and hold</strong> to keep the door open.</li>
   <li><strong>Press once</strong> again to go back to normal.</li>
-  <li>The door tile in the Control4 app opens the door once. Gray = normal, amber = held open, green = automatic.</li>
+  <li>The door tile in the Control4 app opens the door once. <em>(If Tile Tap Action is Cycle Mode, write instead: each tap on the tile changes the mode.)</em> Gray = normal, amber = held open, green = automatic.</li>
 </ul>
 
 </body>
