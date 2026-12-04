@@ -64,6 +64,7 @@ local files = {
   "test_variables",
   "test_history",
   "test_autoupdate",
+  "test_buttonlinks",
 }
 
 for _, f in ipairs(files) do

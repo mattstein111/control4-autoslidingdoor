@@ -1043,9 +1043,29 @@ end
 
 PROXY_CMDS = {}
 
--- Navigator tile click on the experience button
-function PROXY_CMDS.DO_CLICK(tParams, idBinding) OpenForN(CFG.default_open_seconds) end
-function PROXY_CMDS.SELECT(tParams, idBinding)   OpenForN(CFG.default_open_seconds) end
+-- A click arrives from the Navigator tile (PROXY_ID) or from a keypad button
+-- bound to one of the four BUTTON_LINK connections. Each binding has its own
+-- action (issue #8: every one of them used to open the door, because the
+-- binding ID was ignored). A click on any other binding is ignored.
+local CLICK_ACTIONS = {
+  [PROXY_ID] = function() OpenForN(CFG.default_open_seconds) end,
+  [BL_OPEN]  = function() OpenForN(CFG.default_open_seconds) end,
+  [BL_OFF]   = function() SetMode("Off",  true) end,
+  [BL_HOLD]  = function() SetMode("Hold", true) end,
+  [BL_AUTO]  = function() SetMode("Auto", true) end,
+}
+
+local function onClick(idBinding)
+  local action = CLICK_ACTIONS[idBinding]
+  if action then
+    action()
+  else
+    dbg("click on unhandled binding", tostring(idBinding), "ignored")
+  end
+end
+
+function PROXY_CMDS.DO_CLICK(tParams, idBinding) onClick(idBinding) end
+function PROXY_CMDS.SELECT(tParams, idBinding)   onClick(idBinding) end
 
 -- Contact sensor reports
 function PROXY_CMDS.OPENED(tParams, idBinding)
