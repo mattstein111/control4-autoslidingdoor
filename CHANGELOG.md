@@ -21,7 +21,7 @@ Known issue:
 
 Also in this release:
 
-- Documentation tab now opens with a link to the GitHub repository.
+- **Documentation rewritten for dealers** ([#9](https://github.com/mattstein111/control4-autoslidingdoor/issues/9)). The README and the Documentation tab in Composer are now an install guide: what the door operator must provide, connections, a commissioning test, what to tell the customer, programming, troubleshooting. Both state plainly that the door returns to Off whenever the driver restarts. The Documentation tab opens with a link to this repository. Developer material moved to `CONTRIBUTING.md`.
 - Driver `<version>` 9 → 10.
 
 ## v2.2.0-beta.2 — 2026-10-15

@@ -4,7 +4,7 @@
   Everything up to "the right bytes were written to C4Z_ROOT and the right
   SOAP envelope was sent to Director on 127.0.0.1:5020" is provable offline.
   Whether Director then hot-reloads the driver can only be proven on the
-  controller (two-release smoke test, see README → Auto Update).
+  controller (two-release smoke test, see CONTRIBUTING.md → Auto-update smoke test).
 
   The mock enforces the platform rules frigate learned the hard way:
   FileSetDir is locked until the esphome handshake, FileWrite takes

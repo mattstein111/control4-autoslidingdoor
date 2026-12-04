@@ -89,7 +89,7 @@
         <default>5</default>
         <minimum>1</minimum>
         <maximum>600</maximum>
-        <tooltip>How long Relay A is held closed by the 'Open Door' action when no override is supplied. (default 5)</tooltip>
+        <tooltip>How long the door is kept open by the 'Open Door' action and by a tap on the Navigator tile. (default 5)</tooltip>
       </property>
       <property>
         <name>Hold Duration (s)</name>

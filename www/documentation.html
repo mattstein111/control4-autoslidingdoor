@@ -2,168 +2,254 @@
 <head>
   <title>Auto Sliding Door Driver</title>
   <style>
-    body { font-family: -apple-system, Helvetica, Arial, sans-serif; font-size: 13px; color: #222; }
-    h2 { margin-top: 18px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
+    body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; color: #222; line-height: 1.45; }
+    h1 { margin-bottom: 4px; }
+    h2 { margin-top: 22px; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
     h3 { margin-top: 14px; color: #444; }
-    code { background: #f4f4f4; padding: 1px 4px; border-radius: 3px; font-family: Menlo, Consolas, monospace; }
+    code { background: #f4f4f4; padding: 1px 4px; border-radius: 3px; font-family: Consolas, Menlo, monospace; }
     table { border-collapse: collapse; margin: 6px 0; }
     th, td { border: 1px solid #ccc; padding: 4px 8px; text-align: left; vertical-align: top; }
     th { background: #eee; }
-    ul { padding-left: 20px; }
+    ul, ol { padding-left: 22px; }
+    li { margin: 2px 0; }
+    .box { border: 1px solid #888; background: #f4f8ff; padding: 8px 10px; margin: 8px 0; }
+    .warn { border: 1px solid #c80; background: #fff7e0; padding: 8px 10px; margin: 8px 0; }
   </style>
 </head>
 <body>
 
 <h1>Auto Sliding Door</h1>
 
-<div style="border: 1px solid #888; background: #f4f8ff; padding: 8px 10px; margin: 8px 0;">
-  <strong>Source, releases and issue reports:</strong><br>
+<div class="box">
+  <strong>Latest version, full guide and issue reports:</strong><br>
   <a href="https://github.com/mattstein111/control4-autoslidingdoor">https://github.com/mattstein111/control4-autoslidingdoor</a>
 </div>
 
-<p>Experience-button driver for a motion-sensor-enabled sliding door wired with two contact closures and a position contact sensor.</p>
-
-<p><strong>Status:</strong> stable, with limited testing. This driver has been tested on one installation (EA-5, OS 3.4.x). Other controllers, OS versions and door hardware are untested. Please report problems at the link above.</p>
-
-<h2>Hardware model</h2>
+<p>One device for an automatic sliding door that has its own motion sensors. The driver uses two relays and one contact, and gives the customer three modes:</p>
 
 <table>
-  <tr><th>Wire</th><th>Direction</th><th>Behavior</th></tr>
-  <tr><td>Open Door relay</td><td>C4 &rarr; door</td><td>Closed = door slides open; open = closes. Holding closed keeps the door open.</td></tr>
-  <tr><td>Arm Motion relay</td><td>C4 &rarr; door</td><td>Closed = motion sensors armed (they then trigger door open on their own).</td></tr>
-  <tr><td>Door Contact sensor</td><td>door &rarr; C4</td><td>Reports actual door position (open/closed).</td></tr>
+  <tr><th>Mode</th><th>What the door does</th></tr>
+  <tr><td><strong>Off</strong></td><td>Closed. Motion sensors ignored. Opens only when asked (tile, button, programming).</td></tr>
+  <tr><td><strong>Hold</strong></td><td>Held open until someone changes the mode.</td></tr>
+  <tr><td><strong>Auto</strong></td><td>The door's own motion sensors open and close it.</td></tr>
 </table>
 
-<h2>Setup</h2>
+<p><strong>Free community driver (MIT licence).</strong> No licence key and no paid support. It has been tested on one installation (EA-5, OS 3.4.x); other controllers, OS versions and door operators are untested. Report problems at the link above.</p>
 
-<ol>
-  <li>Add this driver to your project (System Design &rarr; Search &rarr; <em>Auto Sliding Door</em>).</li>
-  <li>In <strong>Connections &mdash; Control/AV</strong>, bind:
+<h2>Before you start</h2>
+
+<ul>
+  <li><strong>Two relay outputs and one contact input</strong> on the Control4 system, already added to the project.</li>
+  <li>A door operator with:
     <ul>
-      <li><code>Open Door Relay</code> &rarr; your physical relay output that controls the door's open trigger.</li>
-      <li><code>Arm Motion Relay</code> &rarr; your physical relay output that arms the door's built-in motion sensors.</li>
-      <li><code>Door Contact</code> &rarr; the contact sensor on the door (recommended; without it the driver cannot report door position).</li>
+      <li>an <strong>open / hold-open input</strong>: a dry contact that opens the door while closed and lets it close when released;</li>
+      <li>a <strong>motion-sensor enable input</strong>: a dry contact that turns the door's own motion sensors on while closed;</li>
+      <li>a <strong>door position output</strong>: a dry contact that changes when the door is open (optional, recommended).</li>
     </ul>
   </li>
-  <li>Set <strong>Default Open Duration (s)</strong> &mdash; how long the door stays open when programming or the Navigator tile calls "Open Door". Default is 5 seconds.</li>
-  <li>(Optional) Set <strong>Hold Duration (s)</strong> &mdash; a safety auto-release for Hold mode. 0 = unlimited.</li>
-  <li>(Optional) Bind a keypad button via <strong>BUTTON_LINK</strong> connections (<em>Open / Off / Hold / Auto</em>) if you want a single-tap mapping. Most users put programming directly on the keypad button and call the driver's Actions, which is more flexible.</li>
-  <li>To show the experience button in Navigator, enable it in <strong>Room Properties &rarr; Navigator Tab &rarr; Device Visibility</strong> for any room and category.</li>
+  <li>The <strong>History agent</strong>, if you want door activity in the Control4 app.</li>
+</ul>
+
+<div class="warn">
+  <strong>Safety.</strong> This driver only closes and opens relays. It adds no obstruction or presence sensing. The door operator's own safety devices must be installed and working, exactly as they would be without Control4.
+</div>
+
+<h2>Install in five steps</h2>
+
+<ol>
+  <li><strong>Add the driver to a room.</strong></li>
+  <li><strong>Connect it.</strong> In <em>Connections &rarr; Control/AV</em>:
+    <table>
+      <tr><th>Driver connection</th><th>Connect to</th><th>Needed?</th></tr>
+      <tr><td>Open Door Relay</td><td>The relay wired to the door's open / hold-open input</td><td>Yes</td></tr>
+      <tr><td>Arm Motion Relay</td><td>The relay wired to the door's motion-sensor enable input</td><td>Yes</td></tr>
+      <tr><td>Door Contact</td><td>The contact wired to the door's position output</td><td>Recommended. Without it <em>Door State</em> stays Unknown and the door events never fire.</td></tr>
+      <tr><td>Open, Off, Hold, Auto</td><td>A keypad button (see <em>Keypad buttons</em>)</td><td>Optional</td></tr>
+    </table>
+  </li>
+  <li><strong>Check the Properties tab.</strong> <em>Contact Status</em> should read <em>Connected</em>. Set <em>Default Open Duration (s)</em> to how long the door should stay open for one "open" request (default 5).</li>
+  <li><strong>Show the tile.</strong> Room Properties &rarr; Navigator tab &rarr; Device Visibility. Refresh Navigators.</li>
+  <li><strong>Run the commissioning test</strong> below.</li>
 </ol>
 
-<h2>Modes</h2>
+<h2>Commissioning test</h2>
+
+<p>Do this at the door. It takes about three minutes.</p>
 
 <table>
-  <tr><th>Mode</th><th>Open Door relay</th><th>Arm Motion relay</th><th>Effect</th></tr>
-  <tr><td>Off</td><td>Open</td><td>Open</td><td>Door closes; motion sensors disarmed.</td></tr>
-  <tr><td>Hold</td><td>Closed</td><td>Open</td><td>Door slides open and stays open until mode changes or Hold Duration elapses.</td></tr>
-  <tr><td>Auto</td><td>Open</td><td>Closed</td><td>Motion sensors armed &mdash; door auto-opens on motion and auto-closes when motion stops.</td></tr>
+  <tr><th>#</th><th>Do this</th><th>You should see</th></tr>
+  <tr><td>1</td><td>Look at the Properties tab</td><td>Mode = Off, Contact Status = Connected, Door State = Closed</td></tr>
+  <tr><td>2</td><td>Actions tab &rarr; <em>Open Door</em></td><td>Door opens, then closes after the default duration. Door State goes Open, then Closed.</td></tr>
+  <tr><td>3</td><td>Actions tab &rarr; <em>Set Mode to Hold (Hold Open)</em></td><td>Door opens and stays open. Tile turns amber.</td></tr>
+  <tr><td>4</td><td>Actions tab &rarr; <em>Set Mode to Off</em></td><td>Door closes. Tile turns gray.</td></tr>
+  <tr><td>5</td><td>Actions tab &rarr; <em>Set Mode to Auto (Motion Sensors)</em>, then walk up to the door</td><td>Tile turns green. Door opens for you and closes behind you.</td></tr>
+  <tr><td>6</td><td><em>Set Mode to Off</em>, then walk up to the door</td><td>Door stays closed.</td></tr>
+  <tr><td>7</td><td>Tap the tile in the Control4 app</td><td>Door opens once and closes. Mode stays Off.</td></tr>
 </table>
 
-<h2>Actions</h2>
+<h3>If a step does the opposite</h3>
 
 <table>
-  <tr><th>Action</th><th>Description</th></tr>
-  <tr><td>Open Door</td><td>Closes the Open Door relay for the configured <em>Default Open Duration</em>, then releases.</td></tr>
-  <tr><td>Open Door for N Seconds</td><td>Same, but with an explicit <em>Seconds</em> parameter. Reset semantics if called again while a previous timer is running.</td></tr>
-  <tr><td>Set Mode to Off</td><td>Both relays released. Cancels any pending Open timer.</td></tr>
-  <tr><td>Set Mode to Hold (Hold Open)</td><td>Open Door relay held closed. If Hold Duration &gt; 0, auto-releases to Off after that long.</td></tr>
-  <tr><td>Set Mode to Auto (Motion Sensors)</td><td>Arm Motion relay held closed. Open Door relay released.</td></tr>
-  <tr><td>Cancel Pending Open</td><td>Stops any in-flight "Open Door" timer early. Mode unchanged.</td></tr>
-  <tr><td>On Button Pressed</td><td>Notify the driver a bound physical button has been pressed. Feeds the built-in gesture decoder (see below). Pair with <em>On Button Released</em>.</td></tr>
-  <tr><td>On Button Released</td><td>Notify the driver a bound physical button has been released. Feeds the built-in gesture decoder.</td></tr>
+  <tr><th>Symptom</th><th>Set this property to Yes</th></tr>
+  <tr><td>Door is open in Off and closes when asked to open</td><td>Invert Open Door Relay</td></tr>
+  <tr><td>Motion sensors work in Off and stop in Auto</td><td>Invert Arm Motion Relay</td></tr>
+  <tr><td>Door State says Open when the door is closed</td><td>Invert Door Contact</td></tr>
 </table>
 
-<h2>Built-in gesture decoder</h2>
+<h2>What you must know before you leave</h2>
 
-<p>The driver includes a state machine that decodes single / double / long-press gestures from a physical button. Wire your keypad/button programming this way:</p>
+<div class="warn">
+  <strong>The door goes back to Off whenever the driver restarts.</strong> A controller reboot, a power cut, a driver update or an automatic update all restart the driver. Both relays are released: a door in Hold closes, and a door in Auto stops responding to motion. No <em>Mode Changed</em> event fires, so programming is not told. If the door should normally be in Auto, add scheduled programming that sets the mode (see <em>Programming</em>).
+</div>
 
 <ul>
-  <li><strong>When Button is Pressed</strong> &rarr; call <code>Auto Sliding Door &rarr; On Button Pressed</code></li>
-  <li><strong>When Button is Released</strong> &rarr; call <code>Auto Sliding Door &rarr; On Button Released</code></li>
+  <li><strong>The tile only opens the door.</strong> A tap never changes the mode, so a guest cannot leave the door held open. Modes are changed from a keypad button, a Custom Button, or programming.</li>
+  <li><strong>Hold has no time limit by default.</strong> Set <em>Hold Duration (s)</em> if the door should return to Off by itself.</li>
 </ul>
 
-<p>That's it &mdash; no custom timers, no helper variables. The driver maps gestures to actions:</p>
+<h2>Keypad buttons</h2>
+
+<h3>One button that does everything (recommended)</h3>
+
+<p>In Programming, on any button:</p>
 
 <table>
-  <tr><th>Gesture</th><th>Result</th></tr>
-  <tr><td>Single press (no second press within Double Click Window)</td><td>If Mode = Off &rarr; Open Door. Else &rarr; Set Mode to Off (releases Hold or Auto).</td></tr>
-  <tr><td>Double press (two short presses within Double Click Window)</td><td>Set Mode to Auto.</td></tr>
-  <tr><td>Long press (held past Long Press Threshold)</td><td>Set Mode to Hold. Fires the moment the threshold is crossed, before release.</td></tr>
+  <tr><th>Button event</th><th>Command to add</th></tr>
+  <tr><td>When the button is <strong>pressed</strong></td><td>Auto Sliding Door &rarr; <strong>On Button Pressed</strong> (<code>BUTTON_PRESSED</code>)</td></tr>
+  <tr><td>When the button is <strong>released</strong></td><td>Auto Sliding Door &rarr; <strong>On Button Released</strong> (<code>BUTTON_RELEASED</code>)</td></tr>
 </table>
 
-<p>Timing is tuned via the <strong>Long Press Threshold (ms)</strong> and <strong>Double Click Window (ms)</strong> properties.</p>
+<p>The driver then works out what the customer did:</p>
 
-<h2>Events</h2>
+<table>
+  <tr><th>Customer does</th><th>Result</th></tr>
+  <tr><td>One press, door in Off</td><td>Door opens once, then closes</td></tr>
+  <tr><td>One press, door in Hold or Auto</td><td>Back to Off</td></tr>
+  <tr><td>Two quick presses</td><td>Auto</td></tr>
+  <tr><td>Press and hold</td><td>Hold (happens while the button is still down)</td></tr>
+</table>
+
+<p>A single press acts after a short pause (0.4 s by default) while the driver waits to see if a second press is coming. Shorten <em>Double Click Window (ms)</em> for a faster response, or lengthen it if customers find the double press hard to do. <em>Long Press Threshold (ms)</em> sets how long "press and hold" is (default 1 second). Use the same two commands on as many buttons as you like.</p>
+
+<h3>One button per function</h3>
+
+<p>In Connections, connect a keypad button to the driver's <strong>Open</strong>, <strong>Off</strong>, <strong>Hold</strong> or <strong>Auto</strong> connection. A press does that one thing. The button's LED shows the current mode: blue = Off, amber = Hold, green = Auto (change these with the three <em>LED Color</em> properties).</p>
+
+<h2>Programming</h2>
+
+<h3>Commands</h3>
+
+<table>
+  <tr><th>Command</th><th>Name in the command list</th><th>What it does</th></tr>
+  <tr><td>Open Door</td><td><code>OPEN_DEFAULT</code></td><td>Opens for <em>Default Open Duration</em>, then lets the door close. Mode does not change.</td></tr>
+  <tr><td>Open Door for N Seconds</td><td><code>OPEN_FOR_N</code></td><td>Same, for the number of seconds you give (1&ndash;600). Sending it again restarts the count.</td></tr>
+  <tr><td>Set Mode to Off</td><td><code>SET_MODE_OFF</code></td><td>Releases both relays. Cancels a pending open.</td></tr>
+  <tr><td>Set Mode to Hold</td><td><code>SET_MODE_HOLD</code></td><td>Holds the door open.</td></tr>
+  <tr><td>Set Mode to Auto</td><td><code>SET_MODE_AUTO</code></td><td>Turns the door's motion sensors on.</td></tr>
+  <tr><td>Cancel Pending Open</td><td><code>CANCEL_OPEN</code></td><td>Ends an <em>Open Door</em> early. Mode does not change.</td></tr>
+  <tr><td>On Button Pressed / Released</td><td><code>BUTTON_PRESSED</code> / <code>BUTTON_RELEASED</code></td><td>For the one-button setup above.</td></tr>
+</table>
+
+<p>Setting the mode the door is already in does nothing: no event, no relay change.</p>
+
+<h3>Events</h3>
+
+<table>
+  <tr><th>Event</th><th>Fires when</th></tr>
+  <tr><td>Mode Changed to Off / Hold / Auto</td><td>The mode actually changes. Not at driver restart.</td></tr>
+  <tr><td>Door Opened / Door Closed</td><td>The door contact changes. Needs the Door Contact connection.</td></tr>
+  <tr><td>Still Open</td><td>The door has been open for <em>Still Open Time (s)</em>. Off unless you set that property. It also fires in Hold, so add a condition if you only want it when the door should be closed.</td></tr>
+</table>
+
+<h3>Conditions and variables</h3>
 
 <ul>
-  <li><strong>Mode Changed to Off / Hold / Auto</strong> &mdash; fires when the mode transitions (not on re-set to the same mode).</li>
-  <li><strong>Door Opened / Door Closed</strong> &mdash; from the contact sensor, post-debounce.</li>
-  <li><strong>Still Open</strong> &mdash; if <em>Still Open Time</em> &gt; 0, fires when the door has been open continuously that long.</li>
+  <li>Conditions: <strong>Mode is</strong> Off / Hold / Auto, and <strong>Door is</strong> Open / Closed / Unknown.</li>
+  <li>Variables (read-only): <code>MODE</code> and <code>DOOR_STATE</code>, with the same values. To change the mode, use the commands.</li>
 </ul>
 
-<h2>Conditions (for "If..." programming blocks)</h2>
+<h3>Common jobs</h3>
 
-<ul>
-  <li><strong>Mode is Off / Hold / Auto</strong></li>
-  <li><strong>Door State is Open / Closed / Unknown</strong></li>
-</ul>
+<table>
+  <tr><th>Customer wants</th><th>Program this</th></tr>
+  <tr><td>Door in Auto during the day, Off at night</td><td>Scheduler event in the morning &rarr; Set Mode to Auto. Scheduler event in the evening &rarr; Set Mode to Off. This also puts the door back in Auto after a restart.</td></tr>
+  <tr><td>Mode buttons in the Control4 app</td><td>Custom Buttons agent: three buttons (Auto, Hold Open, Off), each sending the matching Set Mode command.</td></tr>
+  <tr><td>A warning when the door is left open</td><td>Set <em>Still Open Time (s)</em> (300 = 5 minutes). On <em>Still Open</em>, if Mode is Off, send an announcement or notification.</td></tr>
+  <tr><td>Doorbell opens the door</td><td>On the doorbell press, if Mode is Off &rarr; Open Door for N Seconds.</td></tr>
+  <tr><td>A light or announcement that follows the mode</td><td>Use the three Mode Changed events.</td></tr>
+</table>
 
-<h2>Variables</h2>
+<h2>Properties</h2>
 
-<ul>
-  <li><code>MODE</code> &mdash; string: "Off" / "Hold" / "Auto"</li>
-  <li><code>DOOR_STATE</code> &mdash; string: "Open" / "Closed" / "Unknown"</li>
-</ul>
-
-<p>Both variables are <strong>read-only</strong>. Use them in programming conditions or watch them from another driver; to change the mode, use the <em>Set Mode to &hellip;</em> actions. (Available since v2.1.0. Earlier versions documented them but never created them.)</p>
+<table>
+  <tr><th>Property</th><th>Default</th><th>What it does</th></tr>
+  <tr><td>Mode, Door State, Contact Status</td><td>&nbsp;</td><td>Read-only status.</td></tr>
+  <tr><td>Default Open Duration (s)</td><td>5</td><td>How long <em>Open Door</em> and a tile tap keep the door open. 1&ndash;600.</td></tr>
+  <tr><td>Hold Duration (s)</td><td>0</td><td>Return from Hold to Off after this long. 0 = never. Up to 3600.</td></tr>
+  <tr><td>Still Open Time (s)</td><td>0</td><td>Fire <em>Still Open</em> after the door has been open this long. 0 = off. Up to 3600.</td></tr>
+  <tr><td>Invert Open Door Relay<br>Invert Arm Motion Relay<br>Invert Door Contact</td><td>No</td><td>For wiring that works the other way round. See <em>If a step does the opposite</em>.</td></tr>
+  <tr><td>Door Contact Debounce (ms)</td><td>250</td><td>Ignores contact chatter. Raise it if you get repeated Opened / Closed events.</td></tr>
+  <tr><td>Long Press Threshold (ms)</td><td>1000</td><td>One-button setup: how long is "press and hold". 200&ndash;3000.</td></tr>
+  <tr><td>Double Click Window (ms)</td><td>400</td><td>One-button setup: how long to wait for a second press. 100&ndash;1000.</td></tr>
+  <tr><td>Off / Hold / Auto LED Color</td><td>Blue / amber / green</td><td>LED colour of connected keypad buttons in each mode.</td></tr>
+  <tr><td>Auto Update</td><td>Off</td><td>See below.</td></tr>
+  <tr><td>Debug Mode</td><td>Off</td><td>Prints what the driver is doing to the Lua Output window.</td></tr>
+</table>
 
 <h2>Auto Update</h2>
 
-<p>The driver can install new versions of itself from GitHub Releases. Set <strong>Auto Update</strong>:</p>
+<p>The driver can download and install its own new versions from GitHub. <strong>It is Off by default, and nothing is downloaded while it is Off.</strong></p>
+
+<table>
+  <tr><th>Setting</th><th>What happens</th></tr>
+  <tr><td>Off</td><td>No automatic checks. <em>Check for Updates Now</em> (Actions tab) tells you whether a newer stable version exists.</td></tr>
+  <tr><td>Release</td><td>Checks at startup and every 24 hours. Installs new stable versions.</td></tr>
+  <tr><td>Beta</td><td>As Release, and also installs test versions. Not for customer sites.</td></tr>
+</table>
 
 <ul>
-  <li><strong>Off</strong> (default) &mdash; never installs automatically. <em>Check for Updates Now</em> still reports the newest stable release.</li>
-  <li><strong>Beta</strong> &mdash; checks at startup and every 24 hours; installs newer releases, prereleases included.</li>
-  <li><strong>Release</strong> &mdash; as Beta, but stable releases only.</li>
+  <li><strong>An update restarts the driver, so the door returns to Off</strong> (see the warning above). Leave Auto Update Off on sites where that would be a problem, and update on a service visit.</li>
+  <li>Connections, properties and programming are kept.</li>
+  <li>The controller needs internet access to <code>github.com</code> and <code>api.github.com</code>.</li>
+  <li>The driver file must keep the name <code>autoslidingdoor.c4z</code>.</li>
+  <li><em>Last Update Check</em> shows when the driver last checked and what happened. <em>Install Latest Release (Force)</em> reinstalls the current version to repair a bad install. The driver never installs an older version.</li>
+  <li>Known issue: once, after an update, the driver behaved as if Auto Update were Off although the property still showed a channel. If <em>Last Update Check</em> stops changing, set Auto Update to Off and back again.</li>
 </ul>
-
-<p>Actions: <em>Check for Updates Now</em>, and <em>Install Latest Release (Force)</em>, which reinstalls the channel's latest even if it's already running (repair / retry) but never installs an older version. <strong>Last Update Check</strong> shows when the driver last checked and what happened. Updates keep bindings, properties and programming. The controller needs internet access to github.com, and the driver file must be named <code>autoslidingdoor.c4z</code>.</p>
-
-<p><strong>Known issue:</strong> seen once, when <strong>Auto Update</strong> was changed and an update installed seconds later, the reloaded driver read the setting as Off while Composer still showed Beta, so automatic checks stopped. If <strong>Last Update Check</strong> stops advancing, set <strong>Auto Update</strong> to Off and back to your channel.</p>
 
 <h2>History</h2>
 
-<p>With the History agent installed, the device's History in the Control4 app shows (category <em>Locks &amp; Sensors</em>, subcategory <em>Sliding Door</em>):</p>
-
-<ul>
-  <li><strong>Mode Changed to Off / Hold / Auto</strong> &mdash; Info</li>
-  <li><strong>Door Opened</strong> / <strong>Door Closed</strong> &mdash; Info</li>
-  <li><strong>Door Still Open</strong> &mdash; Warning (only if Still Open Time &gt; 0)</li>
-</ul>
-
-<p>History appears in the app from v2.1.1 onward.</p>
-
-<h2>Navigator tile</h2>
-
-<p>Tapping the Auto Sliding Door tile in Navigator always calls <em>Open Door</em>. The tile never changes mode &mdash; mode changes only happen via keypad, voice, or programming. The tile's icon swaps based on current mode (gray = Off, amber = Hold, green = Auto).</p>
-
-<h2>Keypad LED feedback</h2>
-
-<p>If you bind a Control4 keypad button to one of the BUTTON_LINK connections, its LED color reflects the current mode (configurable via the <em>Off / Hold / Auto LED Color</em> properties).</p>
-
-<h2>Behavior notes</h2>
-
-<ul>
-  <li>Setting the same mode that's already active is a no-op &mdash; events do not re-fire, LEDs do not re-flash.</li>
-  <li>Any mode change cancels any pending Open-for-N timer.</li>
-  <li>Calling Open Door while in Hold is harmless &mdash; the relay is already closed; the timer expires uneventfully.</li>
-  <li>After a Director restart, the driver wakes up in Off with both relays released.</li>
-</ul>
+<p>With the History agent in the project, the device's history in the Control4 app shows mode changes, <em>Door Opened</em>, <em>Door Closed</em> and <em>Door Still Open</em>, under <em>Locks &amp; Sensors</em> &rarr; <em>Sliding Door</em>.</p>
 
 <h2>Troubleshooting</h2>
 
-<p>Set <strong>Debug Mode</strong> to <em>On</em> to see verbose Lua output in Composer's Lua Output pane.</p>
+<p>First set <strong>Debug Mode</strong> to On and open the Lua Output window. Every command, relay change and button decision is printed there.</p>
+
+<table>
+  <tr><th>Symptom</th><th>Check</th></tr>
+  <tr><td>Nothing happens at the door</td><td>Are both relays connected in Connections? Does the relay itself click when you test it from its own driver?</td></tr>
+  <tr><td>Door does the opposite</td><td>See <em>If a step does the opposite</em>.</td></tr>
+  <tr><td>Door State stays Unknown</td><td><em>Contact Status</em> must read Connected. If it does, open and close the door once.</td></tr>
+  <tr><td>Door went to Off by itself</td><td>The driver restarted (reboot, power cut, update), or <em>Hold Duration (s)</em> is set.</td></tr>
+  <tr><td>Door opens a moment after a button press</td><td>Normal for the one-button setup. Shorten <em>Double Click Window (ms)</em>.</td></tr>
+  <tr><td>Double press is not recognised</td><td>Lengthen <em>Double Click Window (ms)</em>. Check that both the press and the release are programmed.</td></tr>
+  <tr><td>A Mode Changed event did not fire</td><td>The door was already in that mode.</td></tr>
+  <tr><td>Repeated Opened / Closed events</td><td>Raise <em>Door Contact Debounce (ms)</em>.</td></tr>
+  <tr><td>Keypad LED does not change colour</td><td>The button must be connected to one of the driver's Open / Off / Hold / Auto connections, and the keypad must support LED colours.</td></tr>
+  <tr><td>No history in the app</td><td>Add the History agent.</td></tr>
+  <tr><td>Update does not install</td><td>Read <em>Last Update Check</em>. Check Auto Update is not Off and the controller can reach GitHub. <code>HTTP 403</code> means GitHub's hourly limit for the site's internet address was reached; it clears within the hour.</td></tr>
+</table>
+
+<h2>For the homeowner</h2>
+
+<p>Text you can hand over, for the one-button setup:</p>
+
+<ul>
+  <li><strong>Press once</strong> to open the door. It closes by itself.</li>
+  <li><strong>Press twice quickly</strong> for automatic: the door opens when someone walks up to it.</li>
+  <li><strong>Press and hold</strong> to keep the door open.</li>
+  <li><strong>Press once</strong> again to go back to normal.</li>
+  <li>The door tile in the Control4 app opens the door once. Gray = normal, amber = held open, green = automatic.</li>
+</ul>
 
 </body>
 </html>
